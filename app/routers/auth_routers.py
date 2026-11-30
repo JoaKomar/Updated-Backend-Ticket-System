@@ -1,15 +1,18 @@
 from fastapi import APIRouter, HTTPException, Depends
 from app.schemas.users_schemas import RegisterUser, LoginUser
 from app.database.database import get_db, Session
-from app.auth.jwt import verify_password,hash_password, create_token
+from app.auth.jwt import verify_password,hash_password, create_token,bcrypt
 from app.models.users_models import Users
-
 
 router = APIRouter(prefix="/auth")
 
 
 @router.post("/register")
 async def register_user(user: RegisterUser,db: Session = Depends(get_db)):
+    password_bytes = user.password.encode("utf-8")
+
+    if len(password_bytes) > 72:
+        raise HTTPException(status_code=400, detail="The password is too long")
 
     already_exists = db.query(Users).filter(Users.email == user.email).first()
 
@@ -39,15 +42,15 @@ async def login_user(user: LoginUser,db: Session = Depends(get_db)):
 
 
     if searched_user is None:
-        raise HTTPException(status_code=401,detail="User Not Found")
+        raise HTTPException(status_code=401,detail="Invalid authorization")
 
     if searched_user.deleted == True:
-        raise HTTPException(status_code=401, detail="Deleted user")
+        raise HTTPException(status_code=401, detail="Invalid authorization")
     
     verify = verify_password(user.password, searched_user.password_hash)
 
     if not verify:
-        raise HTTPException(status_code=401,detail="Not Authorized")
+        raise HTTPException(status_code=401,detail="Invalid authorization")
 
     token = create_token(searched_user)
 

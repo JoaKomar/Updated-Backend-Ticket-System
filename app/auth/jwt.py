@@ -58,8 +58,8 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_
     user = db.query(Users).filter(Users.id == user_id).first()
 
     if user is None:
-        raise HTTPException(status_code=404,
-        detail="Not found")
+        raise HTTPException(status_code=401,
+        detail="Invalid authorization")
 
 
     if user.deleted is True:

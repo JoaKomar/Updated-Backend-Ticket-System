@@ -8,7 +8,7 @@ from app.schemas.comments_schemas import CommentsUser
 from app.schemas.tickets_schemas import TicketUser
 from app.schemas.users_schemas import Profile
 from app.exceptions.exceptions import CommentNotFound
-from app.services.services import search_comment,get_ticket_or_404, today_datetime, deleted_ticket
+from app.services.services import search_comment,get_ticket_or_404
 
 
 router = APIRouter(prefix="/comments")
@@ -20,14 +20,8 @@ async def create_comments(ticket_id:int,
                         user: Users = Depends(get_current_user), 
                         db: Session = Depends(get_db)):
 
-    searched = get_ticket_or_404(db,ticket_id)
+    searched = get_ticket_or_404(db,ticket_id,user)
 
-    if searched.deleted == True:
-         raise HTTPException(status_code=404,detail="Not Found")
-
-    if user.role != "admin":
-        if searched.user_id != user.id:
-            raise HTTPException(status_code=404, detail="Not Found")
 
     new_comment = Comments(content=comment.content,
                            user_id=user.id,
@@ -47,16 +41,7 @@ async def view_comment(comment_id:int,
                         user: Users = Depends(get_current_user),
                         db: Session = Depends(get_db)):
 
-    searched = search_comment(db,comment_id)
-
-
-    if user.role != "admin":
-
-        if deleted_ticket(searched):
-            raise CommentNotFound
-        
-        if searched.ticket.user_id != user.id: 
-            raise HTTPException(status_code=404, detail="Not Found")
+    searched = search_comment(db,comment_id,user)
 
     return {"id" : searched.id,
             "content" : searched.content,
@@ -71,14 +56,7 @@ async def update_comment(comment_id: int,
                          user: Users = Depends(get_current_user),
                          db: Session = Depends(get_db)):
 
-    searched = search_comment(db,comment_id)
-
-    if deleted_ticket(searched):
-                raise CommentNotFound
-
-    if user.role != "admin":
-        if searched.user_id != user.id:
-            raise HTTPException(status_code=404,detail="Not Found")
+    searched = search_comment(db,comment_id,user)
 
     searched.content = new_comment.content
 
@@ -94,7 +72,7 @@ async def delete_comment(comment_id:int,
                          admin: Users = Depends(get_current_admin),
                          db: Session = Depends(get_db)):
 
-    comment = search_comment(db,comment_id)
+    comment = search_comment(db,comment_id,admin)
 
     comment.deleted = True
 

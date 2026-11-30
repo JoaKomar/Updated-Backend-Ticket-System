@@ -6,7 +6,7 @@ from app.models.tickets_models import Tickets
 from app.schemas.tickets_schemas import TicketUser
 from app.schemas.users_schemas import Profile
 from app.exceptions.exceptions import TicketNotFound
-from app.services.services import list_tickets,get_ticket_or_404, today_datetime, deleted_ticket
+from app.services.services import list_tickets,get_ticket_or_404, today_datetime
 
 router = APIRouter(prefix="/tickets")
 
@@ -57,14 +57,7 @@ async def view_ticket(ticket_id:int,
                       user: Users = Depends(get_current_user)):
 
     
-    founded_ticket = get_ticket_or_404(db, ticket_id)
-
-    if not founded_ticket:
-        raise TicketNotFound
-
-    if user.role != "admin" and founded_ticket.user_id != user.id:
-        raise TicketNotFound
-
+    founded_ticket = get_ticket_or_404(db, ticket_id,user)
 
     return founded_ticket
 
@@ -77,14 +70,7 @@ async def update_ticket(ticket_id: int,
                         user: Users = Depends(get_current_user),
                         db: Session = Depends(get_db)):
 
-    founded_ticket = get_ticket_or_404(db,ticket_id)
-
-    if not founded_ticket:
-       raise TicketNotFound
-
-    if user.role != "admin" and founded_ticket.user_id != user.id:
-        raise TicketNotFound
-    
+    founded_ticket = get_ticket_or_404(db,ticket_id,user)
 
     founded_ticket.title = ticket.title
     founded_ticket.description = ticket.description
@@ -102,7 +88,7 @@ async def delete_ticket(ticket_id: int,
                         admin: Users = Depends(get_current_admin),
                         db: Session = Depends(get_db)):
 
-    ticket = get_ticket_or_404(db,ticket_id)
+    ticket = get_ticket_or_404(db,ticket_id,admin)
 
     ticket.deleted = True
 
