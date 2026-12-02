@@ -10,17 +10,17 @@ from app.services.services import search_comment,get_ticket_or_404
 router = APIRouter(prefix="/comments")
 
 
-@router.post("/{comment_id}")
-def create_comments(comment_id:int,
+@router.post("/{ticket_id}")
+def create_comments(ticket_id:int,
                         comment: CommentsUser,
                         user: Users = Depends(get_current_user), 
                         db: Session = Depends(get_db)):
 
-    searched = get_ticket_or_404(db,comment_id,user)
+    searched = get_ticket_or_404(db,ticket_id,user)
 
     new_comment = Comments(content=comment.content,
                            user_id=user.id,
-                           ticket_id=comment_id)
+                           ticket_id=ticket_id)
     db.add(new_comment)
     db.commit()
     db.refresh(new_comment)
