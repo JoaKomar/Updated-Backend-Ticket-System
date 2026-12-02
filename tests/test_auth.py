@@ -131,7 +131,8 @@ def test_invalid_register(user):
     response = client.post("/auth/register", json={"name" : "test",
                                                    "age" : 20,
                                                    "email" : user.email,
-                                                   "password" : "12345678"})
+                                                   "password" : "12345678",
+                                                   "password_confirm" : "12345678"})
 
     assert response.status_code == 409
 
@@ -186,3 +187,12 @@ def test_deleted_user(user,db):
                                                 "password" : "12345678"})
 
     assert response.status_code == 401
+
+
+def test_invalid_password_confirmation():
+    response = client.post("/auth/register", json={"name" : "test",
+                                                   "email" : "test@gmail.com",
+                                                   "age" : 30,
+                                                   "password" : "12345678",
+                                                   "password_confirm" : "1234567890"})
+    assert response.status_code == 400

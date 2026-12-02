@@ -3,12 +3,17 @@ from app.schemas.users_schemas import RegisterUser, LoginUser
 from app.database.database import get_db, Session
 from app.auth.jwt import verify_password,hash_password, create_token,bcrypt
 from app.models.users_models import Users
+from app.services.services import repeat_password
 
 router = APIRouter(prefix="/auth")
 
 
 @router.post("/register")
 async def register_user(user: RegisterUser,db: Session = Depends(get_db)):
+
+    if not repeat_password(user.password,user.password_confirm):
+        raise HTTPException(status_code=400,detail="The passwords do not match")
+
     password_bytes = user.password.encode("utf-8")
 
     if len(password_bytes) > 72:

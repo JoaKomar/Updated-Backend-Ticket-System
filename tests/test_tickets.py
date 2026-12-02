@@ -89,8 +89,7 @@ def test_update_ticket(user_auth_header,create_ticket):
     response = client.put(f"/tickets/{create_ticket.id}",
                           headers=user_auth_header,
                           json={"title" : "updating",
-                                "description" : "updating for example",
-                                "status" : "pending"})
+                                "description" : "updating for example"})
 
     assert response.status_code == 200
     assert len(response.json()) > 0
@@ -125,3 +124,58 @@ def test_delete_update_ticket(db,create_ticket,user_auth_header):
                           headers=user_auth_header)
 
     assert response.status_code == 404
+
+
+def test_patch_status_ticket(create_ticket,admin_auth_header):
+    response = client.patch(f"/tickets/status/{create_ticket.id}",
+                            json={"status" :"completed"},
+                            headers=admin_auth_header)
+
+    assert response.status_code == 200
+
+def test_patch_invalid_status_code(create_ticket,admin_auth_header):
+    response = client.patch(f"/tickets/status/{create_ticket.id}",
+                            json={"status" :"cooompleted"},
+                            headers=admin_auth_header)
+
+    assert response.status_code == 422
+
+def test_patch_invalid_status_code_admin(create_ticket,user_auth_header):
+    response = client.patch(f"/tickets/status/{create_ticket.id}",
+                            json={"status" :"completed"},
+                            headers=user_auth_header)
+
+    assert response.status_code == 403
+
+
+def test_patch_invalid_status_code_id(admin_auth_header):
+    response = client.patch(f"/tickets/status/{-1}",
+                            json={"status" :"completed"},
+                            headers=admin_auth_header)
+
+    assert response.status_code == 404
+
+    def test_list_deleted_ticket_admin(db,create_ticket,admin_auth_header):
+        create_ticket.deleted = True
+        db.commit()
+        db.refresh(create_ticket)
+
+        response = client.get("/tickets?title=test&offset=0&limit=30",
+                            headers=admin_auth_header)
+
+
+        assert response.status_code == 200
+        items = response.json()
+        assert any(item["id"] == create_ticket.id and item["deleted"] is True for item in items)
+
+
+def test_list_deleted_ticket_user(db,create_ticket,user_auth_header):
+    create_ticket.deleted = True
+    db.commit()
+    db.refresh(create_ticket)
+
+    response = client.get("/tickets?title=test&offset=0&limit=30",
+                          headers=user_auth_header)
+    
+    assert response.status_code == 404  
+
