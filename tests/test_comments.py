@@ -27,7 +27,7 @@ def create_comment(db,user,create_ticket):
 
 def test_create_comments(db,create_ticket,user_auth_header):
     
-    response = client.post(f"/comments/create/{create_ticket.id}",
+    response = client.post(f"/comments/{create_ticket.id}",
                                json={"content" : "i couldn't fix the bug"},
                                 headers=user_auth_header)
 

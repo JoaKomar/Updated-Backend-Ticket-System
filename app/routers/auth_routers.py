@@ -9,7 +9,7 @@ router = APIRouter(prefix="/auth")
 
 
 @router.post("/register")
-async def register_user(user: RegisterUser,db: Session = Depends(get_db)):
+def register_user(user: RegisterUser,db: Session = Depends(get_db)):
 
     if not repeat_password(user.password,user.password_confirm):
         raise HTTPException(status_code=400,detail="The passwords do not match")
@@ -41,7 +41,7 @@ async def register_user(user: RegisterUser,db: Session = Depends(get_db)):
     return {"detail" : "user created correctly"}
 
 @router.post("/login")
-async def login_user(user: LoginUser,db: Session = Depends(get_db)):
+def login_user(user: LoginUser,db: Session = Depends(get_db)):
 
     searched_user = db.query(Users).filter(Users.email == user.email).first()
 

@@ -36,7 +36,7 @@ def test_create_ticket(db,user_auth_header):
     ticket = None
 
     try:    
-        response = client.post("/tickets/create",
+        response = client.post("/tickets",
                                headers=user_auth_header,
                                json={"title" : "test",
                                      "description" : "testing for example",
@@ -74,13 +74,16 @@ def test_view_tickets(user_auth_header,create_ticket):
                           headers=user_auth_header)
 
     assert response.status_code == 200
+    items = response.json()
+    assert any(item["title"] == "test" and item["id"] == create_ticket.id for item in items)
+
 
 def test_invalid_view_tickets(user_auth_header):
     response = client.get(f"/tickets",
                           params={"title" : "random-title"},
                           headers=user_auth_header)
 
-    assert response.status_code == 404
+    assert response.json() == []
 
 
 
@@ -160,7 +163,10 @@ def test_patch_invalid_status_code_id(admin_auth_header):
         db.commit()
         db.refresh(create_ticket)
 
-        response = client.get("/tickets?title=test&offset=0&limit=30",
+        response = client.get("/tickets",
+                            params={"title" : "test",
+                                    "offset" : 0,
+                                    "limit" : 30},
                             headers=admin_auth_header)
 
 
@@ -177,5 +183,5 @@ def test_list_deleted_ticket_user(db,create_ticket,user_auth_header):
     response = client.get("/tickets?title=test&offset=0&limit=30",
                           headers=user_auth_header)
     
-    assert response.status_code == 404  
+    assert response.json() == []
 

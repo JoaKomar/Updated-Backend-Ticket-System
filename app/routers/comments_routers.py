@@ -14,8 +14,8 @@ from app.services.services import search_comment,get_ticket_or_404
 router = APIRouter(prefix="/comments")
 
 
-@router.post("/create/{ticket_id}")
-async def create_comments(ticket_id:int,
+@router.post("/{ticket_id}")
+def create_comments(ticket_id:int,
                         comment: CommentsUser,
                         user: Users = Depends(get_current_user), 
                         db: Session = Depends(get_db)):
@@ -37,7 +37,7 @@ async def create_comments(ticket_id:int,
 
 
 @router.get("/{comment_id}")
-async def view_comment(comment_id:int,
+def view_comment(comment_id:int,
                         user: Users = Depends(get_current_user),
                         db: Session = Depends(get_db)):
 
@@ -51,7 +51,7 @@ async def view_comment(comment_id:int,
 
 
 @router.put("/{comment_id}")
-async def update_comment(comment_id: int,
+def update_comment(comment_id: int,
                          new_comment: CommentsUser,
                          user: Users = Depends(get_current_user),
                          db: Session = Depends(get_db)):
@@ -68,7 +68,7 @@ async def update_comment(comment_id: int,
 
 
 @router.delete("/{comment_id}")
-async def delete_comment(comment_id:int,
+def delete_comment(comment_id:int,
                          admin: Users = Depends(get_current_admin),
                          db: Session = Depends(get_db)):
 

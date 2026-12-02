@@ -15,13 +15,13 @@ router = APIRouter(prefix="/tickets")
 
 
 @router.get("/me", response_model=Profile)
-async def user_profile(user: Users = Depends(get_current_user)):
+def user_profile(user: Users = Depends(get_current_user)):
 
     return user
     
 
-@router.post("/create")
-async def create_ticket(ticket: TicketUser,
+@router.post("/")
+def create_ticket(ticket: TicketUser,
  user: Users = Depends(get_current_user),
  db: Session = Depends(get_db)):
 
@@ -39,7 +39,7 @@ async def create_ticket(ticket: TicketUser,
             "date" : new_ticket.date}
 
 @router.get("/")
-async def view_tickets(title: str | None = None,
+def view_tickets(title: str | None = None,
                       offset: int | None = None,
                       limit: int | None = None,
                        user: Users = Depends(get_current_user),
@@ -48,12 +48,12 @@ async def view_tickets(title: str | None = None,
    founded_ticket = list_tickets(db,user,title,offset,limit)
 
    if not founded_ticket:
-       raise TicketNotFound
+       return []
     
    return founded_ticket
 
 @router.get("/{ticket_id}")
-async def view_ticket(ticket_id:int,
+def view_ticket(ticket_id:int,
                       db: Session = Depends(get_db),
                       user: Users = Depends(get_current_user)):
 
@@ -66,7 +66,7 @@ async def view_ticket(ticket_id:int,
 
 
 @router.put("/{ticket_id}")
-async def update_ticket(ticket_id: int,
+def update_ticket(ticket_id: int,
                         ticket: TicketUser,
                         user: Users = Depends(get_current_user),
                         db: Session = Depends(get_db)):
@@ -75,7 +75,6 @@ async def update_ticket(ticket_id: int,
 
     founded_ticket.title = ticket.title
     founded_ticket.description = ticket.description
-    founded_ticket.date = today_datetime()
 
     db.commit()
     db.refresh(founded_ticket)
@@ -86,7 +85,7 @@ async def update_ticket(ticket_id: int,
 
 
 @router.patch("/status/{ticket_id}")
-async def update_status_ticket(ticket_id: int,
+def update_status_ticket(ticket_id: int,
                         ticket: TicketStatus,
                         admin: Users = Depends(get_current_admin),
                         db: Session = Depends(get_db)):
@@ -99,7 +98,7 @@ async def update_status_ticket(ticket_id: int,
     
 
 @router.delete("/{ticket_id}")
-async def delete_ticket(ticket_id: int,
+def delete_ticket(ticket_id: int,
                         admin: Users = Depends(get_current_admin),
                         db: Session = Depends(get_db)):
 

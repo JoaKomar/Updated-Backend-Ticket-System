@@ -17,6 +17,10 @@ app.include_router(comments_router)
 
 Base.metadata.create_all(engine)
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
 @app.exception_handler(TicketNotFound)
 async def manage_ticket_not_found(_request: Request, _exc:TicketNotFound):
     return JSONResponse(status_code=404,

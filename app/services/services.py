@@ -34,7 +34,7 @@ def list_tickets(db: Session,user: Users,title: str | None = None, offset: int =
 
     if title:
         query = query.filter(Tickets.title.ilike(f"%{title}%"))
-
+    
     return query.order_by(Tickets.id).offset(offset).limit(limit).all()
 
 
