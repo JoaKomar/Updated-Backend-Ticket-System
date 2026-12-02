@@ -79,6 +79,10 @@ Requesting a ticket or comment that belongs to someone else returns `404` instea
 
 ## Getting Started
 
+**Live demo:** https://ticket-system-api-jy08.onrender.com/docs
+
+> Hosted on a free tier. The first request after inactivity may take about a minute.
+
 ### Option 1: Docker Compose
 
 Requirements: Docker and Docker Compose.
