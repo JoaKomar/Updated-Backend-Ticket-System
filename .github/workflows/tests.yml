@@ -27,7 +27,7 @@ jobs:
       DATABASE_URL: postgresql://test_user:test_password@localhost:5432/ticket_test
       TEST_DATABASE_URL: postgresql://test_user:test_password@localhost:5432/ticket_test
       ALGORITHM: HS256
-      SECRET_KEY_TOKEN: clave-solo-para-tests
+      SECRET_KEY_TOKEN: password-only-for-tests
 
     steps:
       - uses: actions/checkout@v4

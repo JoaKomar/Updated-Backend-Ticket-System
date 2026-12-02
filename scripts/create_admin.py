@@ -4,7 +4,7 @@ from app.database.database import SessionLocal
 from app.models.users_models import Users
 from app.models.tickets_models import Tickets
 from app.models.comments_models import Comments
-from app.auth.jwt import hash_password, bcrypt
+from app.auth.jwt import hash_password
 from pydantic import TypeAdapter, EmailStr, ValidationError
 
 validation = TypeAdapter(EmailStr)

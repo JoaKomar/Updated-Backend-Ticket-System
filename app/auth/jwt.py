@@ -13,9 +13,10 @@ bearer_scheme = HTTPBearer()
 def create_token(user: Users):
 
     expire = datetime.now(timezone.utc) + timedelta(days=3)
+
     try:
         payload = {"sub" : str(user.id),
-               "exp" : expire}
+                    "exp" : expire}
 
         token = jwt.encode(payload,
                        SECRET_KEY_TOKEN,

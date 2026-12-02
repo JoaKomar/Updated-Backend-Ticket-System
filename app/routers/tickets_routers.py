@@ -1,14 +1,12 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, Query
 from app.auth.jwt import get_current_user, get_current_admin
 from app.database.database import get_db, Session
 from app.models.users_models import Users
 from app.models.tickets_models import Tickets
 from app.schemas.tickets_schemas import TicketUser, TicketStatus
 from app.schemas.users_schemas import Profile
-from app.exceptions.exceptions import TicketNotFound
-from app.services.services import list_tickets,get_ticket_or_404, today_datetime, update_ticket_status
+from app.services.services import list_tickets,get_ticket_or_404, update_ticket_status
 
-from datetime import datetime, timezone
 
 router = APIRouter(prefix="/tickets")
 
@@ -40,8 +38,8 @@ def create_ticket(ticket: TicketUser,
 
 @router.get("/")
 def view_tickets(title: str | None = None,
-                      offset: int | None = None,
-                      limit: int | None = None,
+                      offset: int = Query(0, ge=0),
+                      limit: int = Query(20, ge=1, le=100),
                        user: Users = Depends(get_current_user),
                        db: Session = Depends(get_db)):
     

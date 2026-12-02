@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 from app.schemas.users_schemas import RegisterUser, LoginUser
 from app.database.database import get_db, Session
-from app.auth.jwt import verify_password,hash_password, create_token,bcrypt
+from app.auth.jwt import verify_password,hash_password, create_token
 from app.models.users_models import Users
 from app.services.services import repeat_password
 

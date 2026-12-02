@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
-from tests.test_auth import db, user, user_auth_header, admin_auth_header,admin,Users
+from tests.test_auth import db, user, user_auth_header, admin_auth_header,admin
 from app.models.tickets_models import Tickets
 
 

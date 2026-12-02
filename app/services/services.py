@@ -1,7 +1,5 @@
-from app.database.database import get_db
 from app.models.tickets_models import Tickets
 from app.database.database import Session
-from sqlalchemy import or_, func
 from app.exceptions.exceptions import TicketNotFound, CommentNotFound
 from datetime import datetime, timezone
 from app.models.comments_models import Comments
@@ -47,7 +45,7 @@ def search_comment(db: Session,comment_id:int,user: Users) -> Comments:
     founded = db.query(Comments).filter(Comments.id == comment_id).first()
 
     if founded is None:
-            raise CommentNotFound
+        raise CommentNotFound
     
     if user.role != "admin" and founded.user_id != user.id:
         raise CommentNotFound

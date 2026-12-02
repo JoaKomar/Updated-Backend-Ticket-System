@@ -1,49 +1,48 @@
 # Ticket System API
 
+[![Tests](https://github.com/JoaKomar/Updated-Backend-Ticket-System/actions/workflows/tests.yml/badge.svg)](https://github.com/JoaKomar/Updated-Backend-Ticket-System/actions/workflows/tests.yml)
+
 REST API for managing support tickets, built with **Python, FastAPI, SQLAlchemy and PostgreSQL**.
 
-The application allows users to register, log in, create and manage tickets, add comments, and control access through JWT authentication and role-based authorization.
+Users can register, log in, create and manage tickets, add comments, and access resources according to their role. Authentication is handled with JWT.
 
 This is an updated version of my first project, **Backend-Ticket-System**.
 
 ## Features
 
 - User registration and login.
-- JWT authentication (Bearer Token).
-- Password hashing with bcrypt.
+- JWT authentication (Bearer token) and password hashing with bcrypt.
 - Role-based authorization: `user` and `admin`.
 - Ticket creation, retrieval, updating and soft deletion.
-- Comments associated with tickets.
-- Soft deletion for tickets and comments.
+- Ticket status management (`pending`, `in_process`, `completed`) by admins.
+- Comments associated with tickets, also with soft deletion.
+- Ticket filtering by title and pagination (`offset` and `limit`).
 - Input validation with Pydantic.
-- Ticket filtering by title.
-- Pagination using `offset` and `limit`.
-- HTTP error handling.
-- Interactive API documentation with Swagger UI.
-- PostgreSQL configuration using Docker Compose.
-- Automated tests with Pytest.
+- Interactive documentation with Swagger UI.
+- Health check endpoint (`/health`).
+- Docker Compose setup with PostgreSQL and healthchecks.
+- Automated tests with Pytest, run on every push with GitHub Actions.
 
 ## Access Control
-
-The API implements role-based access control:
 
 | Action | User | Admin |
 |---|---|---|
 | View own tickets | Yes | Yes |
 | View other users' tickets | No | Yes |
 | View soft-deleted tickets | No | Yes |
-| View deleted tickets belonging to other users | No | Yes |
 | Create tickets | Yes | Yes |
 | Update tickets | Own tickets | All tickets |
+| Change ticket status | No | Yes |
 | Delete tickets | No | Yes |
+| Delete comments | No | Yes |
 
-Users can only access their own tickets. Administrators have access to all tickets, including those that have been soft-deleted.
+Requesting a ticket or comment that belongs to someone else returns `404` instead of `403`, so the API does not reveal that the resource exists.
 
 ## Tech Stack
 
 | Area | Technology |
 |---|---|
-| Language | Python |
+| Language | Python 3.12 |
 | Framework | FastAPI |
 | Database | PostgreSQL |
 | ORM | SQLAlchemy |
@@ -52,24 +51,27 @@ Users can only access their own tickets. Administrators have access to all ticke
 | Validation | Pydantic |
 | Containers | Docker and Docker Compose |
 | Testing | Pytest and HTTPX |
+| CI | GitHub Actions |
 
 ## Project Structure
 
 ```text
 .
+├── .github/workflows/   # CI pipeline (tests)
 ├── app/
-│   ├── auth/          # Authentication and JWT
-│   ├── config/        # Environment variables
-│   ├── database/     # Database connection and sessions
-│   ├── exceptions/   # Custom exceptions
-│   ├── models/       # SQLAlchemy models
-│   ├── routers/      # API endpoints
-│   ├── schemas/      # Pydantic schemas
-│   ├── services/     # Reusable business logic
-│   └── main.py       # Application entry point
-├── tests/             # Automated tests
+│   ├── auth/            # JWT and password hashing
+│   ├── config/          # Environment variables
+│   ├── database/        # Database connection and sessions
+│   ├── exceptions/      # Custom exceptions
+│   ├── models/          # SQLAlchemy models
+│   ├── routers/         # API endpoints
+│   ├── schemas/         # Pydantic schemas
+│   ├── services/        # Reusable business logic
+│   └── main.py          # Application entry point
+├── scripts/
+│   └── create_admin.py  # Creates an admin user
+├── tests/               # Automated tests
 ├── .env.example
-├── .gitignore
 ├── compose.yaml
 ├── Dockerfile
 └── requirements.txt
@@ -77,27 +79,21 @@ Users can only access their own tickets. Administrators have access to all ticke
 
 ## Getting Started
 
-### Requirements
+### Option 1: Docker Compose
 
-- Docker
-- Docker Compose
-
-### Docker Compose Setup
-
-Clone the repository:
+Requirements: Docker and Docker Compose.
 
 ```bash
 git clone https://github.com/JoaKomar/Updated-Backend-Ticket-System.git
 cd Updated-Backend-Ticket-System
-```
-
-Create the environment file:
-
-```bash
 cp .env.example .env
 ```
 
-Configure the environment variables in `.env`. Replace the example values with your own credentials and secret key.
+Edit `.env` and replace the example values with your own credentials and secret key. You can generate a secret key with:
+
+```bash
+openssl rand -hex 32
+```
 
 Build and start the containers:
 
@@ -105,152 +101,130 @@ Build and start the containers:
 docker compose up --build
 ```
 
-This starts the PostgreSQL database and the API.
+The API will be available at http://localhost:8000/docs.
 
-The interactive API documentation will be available at:
-
-http://localhost:8000/docs
-
-To stop the containers:
+Useful commands:
 
 ```bash
-docker compose down
+docker compose down        # stop the containers
+docker compose down -v     # stop and delete the database volume (deletes all data)
 ```
 
-To also remove the persistent PostgreSQL data volume:
+### Option 2: Local setup
 
-```bash
-docker compose down -v
-```
-
-**Warning:** This command deletes the database volume and all stored data.
-
-## Local Setup
-
-### Requirements
-
-- Python 3.12
-- PostgreSQL
-
-Create a virtual environment:
+Requirements: Python 3.12 and a running PostgreSQL server.
 
 ```bash
 python -m venv venv
-```
-
-Activate it on Linux/macOS:
-
-```bash
-source venv/bin/activate
-```
-
-On Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-Create the environment file:
-
-```bash
 cp .env.example .env
 ```
 
-Configure `DATABASE_URL` with your local PostgreSQL connection string.
-
-Start the application:
+Set `DATABASE_URL` in `.env` to your local PostgreSQL connection string, then run:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-The interactive API documentation will be available at:
+The API will be available at http://127.0.0.1:8000/docs.
 
-http://127.0.0.1:8000/docs
+### Creating an admin user
+
+Registration always creates users with the `user` role. To create an admin, run the script from the project root:
+
+```bash
+# Local setup
+python -m scripts.create_admin
+
+# Docker Compose
+docker compose exec api python -m scripts.create_admin
+```
 
 ## Environment Variables
 
 | Variable | Description |
 |---|---|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `ALGORITHM` | Algorithm used to sign JWTs |
+| `DATABASE_URL` | PostgreSQL connection string (local setup; Docker Compose builds its own) |
+| `TEST_DATABASE_URL` | Connection string of a separate database used only by the tests |
+| `ALGORITHM` | Algorithm used to sign JWTs (e.g. `HS256`) |
 | `SECRET_KEY_TOKEN` | Secret key used to sign tokens |
-| `POSTGRES_USER` | PostgreSQL username for Docker |
-| `POSTGRES_PASSWORD` | PostgreSQL password for Docker |
-| `POSTGRES_DB` | PostgreSQL database name for Docker |
+| `POSTGRES_USER` | PostgreSQL username (Docker Compose) |
+| `POSTGRES_PASSWORD` | PostgreSQL password (Docker Compose) |
+| `POSTGRES_DB` | PostgreSQL database name (Docker Compose) |
 
-Never commit your actual `.env` file. Use `.env.example` as a template.
+Never commit your real `.env` file. Use `.env.example` as a template.
 
 ## API Endpoints
+
+### Health
+
+| Method | Route | Description | Access |
+|---|---|---|---|
+| GET | `/health` | Check that the API is running | Public |
 
 ### Authentication
 
 | Method | Route | Description | Access |
 |---|---|---|---|
 | POST | `/auth/register` | Register a user | Public |
-| POST | `/auth/login` | Log in | Public |
+| POST | `/auth/login` | Log in and get a token | Public |
 
 ### Tickets
 
 | Method | Route | Description | Access |
 |---|---|---|---|
 | GET | `/tickets/me` | Get own profile | Authenticated user |
-| POST | `/tickets/create` | Create a ticket | Authenticated user |
+| POST | `/tickets/` | Create a ticket | Authenticated user |
 | GET | `/tickets/` | List tickets | Authenticated user |
 | GET | `/tickets/{ticket_id}` | Retrieve a ticket | Owner or admin |
-| PUT | `/tickets/{ticket_id}` | Update a ticket | Owner or admin |
+| PUT | `/tickets/{ticket_id}` | Update title and description | Owner or admin |
+| PATCH | `/tickets/status/{ticket_id}` | Update ticket status | Admin |
 | DELETE | `/tickets/{ticket_id}` | Soft-delete a ticket | Admin |
+| POST | `/tickets/{ticket_id}/comments` | Add a comment to a ticket | Ticket owner or admin |
 
-The ticket listing supports the following query parameters:
+The ticket listing accepts these query parameters:
 
-- `title`: Filter tickets by title.
-- `offset`: Number of records to skip.
-- `limit`: Maximum number of records to return.
+- `title`: filter tickets by title (case-insensitive, partial match).
+- `offset`: number of records to skip (default `0`).
+- `limit`: maximum number of records to return (default `20`, maximum `100`).
 
-Administrators can access all tickets, including soft-deleted records. Regular users can only access their own tickets.
+Regular users only see their own, non-deleted tickets. Admins see all tickets, including soft-deleted ones.
 
 ### Comments
 
+To add a comment, use `POST /tickets/{ticket_id}/comments` (listed under Tickets). The routes below work with an existing comment.
+
 | Method | Route | Description | Access |
 |---|---|---|---|
-| POST | `/comments/create/{ticket_id}` | Create a comment | Ticket owner or admin |
-| GET | `/comments/{comment_id}` | Retrieve a comment | Ticket owner or admin |
+| GET | `/comments/{comment_id}` | Retrieve a comment | Author or admin |
 | PUT | `/comments/{comment_id}` | Update a comment | Author or admin |
 | DELETE | `/comments/{comment_id}` | Soft-delete a comment | Admin |
 
-## Authentication
+## Authentication in Swagger UI
 
-The API uses JWT to protect private endpoints.
-
-To authenticate through Swagger UI:
-
-1. Register a user using `POST /auth/register`.
-2. Log in using `POST /auth/login`.
+1. Register a user with `POST /auth/register`.
+2. Log in with `POST /auth/login`.
 3. Copy the `access_token` value.
-4. Click the **Authorize** button in Swagger UI.
-5. Enter the token and confirm.
+4. Click **Authorize** and paste the token.
 
-Once authenticated, users can access protected endpoints according to their roles and permissions.
+Protected endpoints will then work according to your role.
 
 ## Testing
 
-The project includes automated tests using Pytest.
+The tests use a **separate database**, so they never touch your development data.
 
-Run the test suite:
+1. Create the test database (for example, `ticket_system_test`) in your PostgreSQL server.
+2. Set `TEST_DATABASE_URL` in `.env` to point to it.
+3. Run the tests from the project root:
 
 ```bash
 python -m pytest -v
 ```
 
-All current tests pass.
+If `TEST_DATABASE_URL` is not set, the tests stop with an error instead of running against the development database.
 
-A dedicated test database is recommended to prevent tests from modifying development data.
+The same tests run automatically on every push through GitHub Actions, using a temporary PostgreSQL service.
 
 ## Author
 

@@ -1,31 +1,26 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends
 from app.auth.jwt import get_current_user, get_current_admin
 from app.database.database import get_db, Session
 from app.models.users_models import Users
-from app.models.tickets_models import Tickets
 from app.models.comments_models import Comments
 from app.schemas.comments_schemas import CommentsUser
-from app.schemas.tickets_schemas import TicketUser
-from app.schemas.users_schemas import Profile
-from app.exceptions.exceptions import CommentNotFound
 from app.services.services import search_comment,get_ticket_or_404
 
 
 router = APIRouter(prefix="/comments")
 
 
-@router.post("/{ticket_id}")
-def create_comments(ticket_id:int,
+@router.post("/{comment_id}")
+def create_comments(comment_id:int,
                         comment: CommentsUser,
                         user: Users = Depends(get_current_user), 
                         db: Session = Depends(get_db)):
 
-    searched = get_ticket_or_404(db,ticket_id,user)
-
+    searched = get_ticket_or_404(db,comment_id,user)
 
     new_comment = Comments(content=comment.content,
                            user_id=user.id,
-                           ticket_id=ticket_id)
+                           ticket_id=comment_id)
     db.add(new_comment)
     db.commit()
     db.refresh(new_comment)

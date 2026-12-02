@@ -4,8 +4,8 @@ from app.main import app
 from tests.test_auth import db, user,user_auth_header,another_user,another_user_auth_header, admin_auth_header,admin
 from app.models.comments_models import Comments
 from tests.test_tickets import create_ticket
-from app.models.users_models import Users
-from app.auth.jwt import hash_password
+
+
 
 client = TestClient(app)
 
