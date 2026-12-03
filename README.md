@@ -185,7 +185,6 @@ Never commit your real `.env` file. Use `.env.example` as a template.
 | PUT | `/tickets/{ticket_id}` | Update title and description | Owner or admin |
 | PATCH | `/tickets/status/{ticket_id}` | Update ticket status | Admin |
 | DELETE | `/tickets/{ticket_id}` | Soft-delete a ticket | Admin |
-| POST | `/tickets/{ticket_id}/comments` | Add a comment to a ticket | Ticket owner or admin |
 
 The ticket listing accepts these query parameters:
 
@@ -197,10 +196,9 @@ Regular users only see their own, non-deleted tickets. Admins see all tickets, i
 
 ### Comments
 
-To add a comment, use `POST /tickets/{ticket_id}/comments` (listed under Tickets). The routes below work with an existing comment.
-
 | Method | Route | Description | Access |
 |---|---|---|---|
+| POST | `/comments/{ticket_id}` | Add a comment to a ticket | Ticket owner or admin |
 | GET | `/comments/{comment_id}` | Retrieve a comment | Author or admin |
 | PUT | `/comments/{comment_id}` | Update a comment | Author or admin |
 | DELETE | `/comments/{comment_id}` | Soft-delete a comment | Admin |
